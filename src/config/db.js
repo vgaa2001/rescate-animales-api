@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 
+mongoose.set('sanitizeFilter', true); // evita inyección de operadores en consultas
+
 const conectarDB = async () => {
   const uri = process.env.MONGODB_URI;
   if (!uri) {

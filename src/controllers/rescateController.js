@@ -3,13 +3,18 @@ const Rescate = require('../models/Rescate');
 
 const idValido = (id) => mongoose.Types.ObjectId.isValid(id);
 
-// GET /api/rescates  (filtros opcionales: ?estado=&especie=&ciudad=)
+// GET /api/rescates  (filtros opcionales: ?estado=&categoria=&urgencia=&ciudad=)
 const listarRescates = async (req, res, next) => {
   try {
     const filtro = {};
-    if (req.query.estado) filtro.estado = req.query.estado;
-    if (req.query.especie) filtro.especie = req.query.especie;
-    if (req.query.ciudad) filtro['ubicacion.ciudad'] = new RegExp(`^${req.query.ciudad}$`, 'i');
+    const texto = (v) => (typeof v === 'string' ? v : '');
+    if (texto(req.query.estado)) filtro.estado = texto(req.query.estado);
+    if (texto(req.query.categoria)) filtro.categoria = texto(req.query.categoria);
+    if (texto(req.query.urgencia)) filtro.urgencia = texto(req.query.urgencia);
+    if (texto(req.query.ciudad)) {
+      const ciudad = texto(req.query.ciudad).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filtro['ubicacion.ciudad'] = new RegExp(`^${ciudad}$`, 'i');
+    }
 
     const rescates = await Rescate.find(filtro).sort({ createdAt: -1 });
     res.status(200).json({ ok: true, total: rescates.length, data: rescates });
