@@ -1,0 +1,39 @@
+{
+  "info": {
+    "name": "API Rescate de Animales",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "id", "value": "" }
+  ],
+  "item": [
+    { "name": "0. Health check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    {
+      "name": "1. POST Crear rescate",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status 201', () => pm.response.to.have.status(201));",
+        "pm.collectionVariables.set('id', pm.response.json().data._id);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/rescates",
+        "body": { "mode": "raw", "raw": "{\n  \"nombreAnimal\": \"Firulais\",\n  \"especie\": \"Perro\",\n  \"raza\": \"Mestizo\",\n  \"sexo\": \"Macho\",\n  \"edadAproximada\": 3,\n  \"estadoSalud\": \"Regular\",\n  \"descripcion\": \"Encontrado en la calle con una pata lastimada\",\n  \"ubicacion\": { \"direccion\": \"Av. 9 de Octubre y Boyacá\", \"ciudad\": \"Guayaquil\" },\n  \"reportadoPor\": { \"nombre\": \"María López\", \"telefono\": \"0991234567\", \"email\": \"maria@correo.com\" }\n}" }
+      }
+    },
+    { "name": "2. GET Listar rescates", "request": { "method": "GET", "url": "{{baseUrl}}/rescates" } },
+    { "name": "3. GET Rescate por ID", "request": { "method": "GET", "url": "{{baseUrl}}/rescates/{{id}}" } },
+    {
+      "name": "4. PUT Actualizar rescate",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/rescates/{{id}}",
+        "body": { "mode": "raw", "raw": "{\n  \"estado\": \"Rescatado\",\n  \"estadoSalud\": \"Bueno\"\n}" }
+      }
+    },
+    { "name": "5. DELETE Eliminar rescate", "request": { "method": "DELETE", "url": "{{baseUrl}}/rescates/{{id}}" } },
+    { "name": "6. GET Filtrar por estado", "request": { "method": "GET", "url": "{{baseUrl}}/rescates?estado=Reportado&especie=Perro" } }
+  ]
+}
